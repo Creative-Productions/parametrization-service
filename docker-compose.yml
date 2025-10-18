@@ -1,0 +1,26 @@
+version: "3.8"
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: parametrization-service-db
+    environment:
+      POSTGRES_USER: ticketing
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: ticketing_parametrization
+    ports:
+      - "5445:5432"
+
+  parametrization-service:
+    build: .
+    container_name: parametrization-service
+    environment:
+      NODE_ENV: development
+      PORT: 3015
+      DATABASE_URL: postgresql://ticketing:password@postgres:5432/ticketing_parametrization
+      AUDIT_SERVICE_URL: http://audit-service:3005
+    ports:
+      - "3015:3015"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    command: npm run dev
